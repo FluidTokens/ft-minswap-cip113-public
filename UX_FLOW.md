@@ -7,7 +7,7 @@ Complete walkthrough of the user journey from landing to order management.
 ## Flow Overview
 
 ```
-Homepage → Connect Wallet → Order Preview → Execution (Awaiting Signature) → Dashboard
+Homepage → Connect Wallet → Order Preview (Buy or Sell) → Execution (Awaiting Signature) → Assets Purchased → Dashboard
 ```
 
 ---
@@ -27,7 +27,7 @@ Homepage → Connect Wallet → Order Preview → Execution (Awaiting Signature)
   - **You pay** — amount + token selector (default: ADA)
   - **You receive** — amount + token selector (default: realUSDC)
 - Directional arrow icon between fields (swap direction indicator)
-- **BUY** CTA button (disabled until inputs are filled)
+- **BUY** / **SELL** CTA button (disabled until inputs are filled)
 - Fee notice banner at the bottom
 
 ### Fee Notice
@@ -39,7 +39,7 @@ Homepage → Connect Wallet → Order Preview → Execution (Awaiting Signature)
 | Enter pay amount | Type in "You pay" field |
 | Select token to receive | Dropdown on "You receive" field |
 | Switch to Sell mode | Click **SELL TOKEN** tab |
-| Open wallet modal | Click **BUY** button (triggers wallet connect if not connected) |
+| Open wallet modal | Click **BUY** or **SELL** button (triggers wallet connect if not connected) |
 | Go to Dashboard | Click **Dashboard** in top nav |
 
 ---
@@ -78,13 +78,13 @@ Each row shows the wallet logo, name, install status, and a `>` arrow to proceed
 
 ---
 
-## 3. Order Preview — Buy
+## 3a. Order Preview — Buy
 
 ![Buy Order Preview](public/images/screenshots/buy_order_preview.png)
 
-**Trigger:** Wallet is connected and user has entered a valid amount, then clicks **BUY**.
+**Trigger:** Wallet is connected, **BUY TOKEN** tab is active, user has entered a valid amount, then clicks **BUY**.
 
-**Purpose:** Final confirmation screen showing exact amounts before signing.
+**Purpose:** Final confirmation screen showing exact amounts before signing a buy order.
 
 ### Layout
 - **You pay:** `10 ADA`
@@ -103,11 +103,36 @@ Each row shows the wallet logo, name, install status, and a `>` arrow to proceed
 
 ---
 
-## 4. Order Execution — Awaiting Signature
+## 3b. Order Preview — Sell
+
+![Sell Order Preview](public/images/screenshots/sell_order_preview.png)
+
+**Trigger:** Wallet is connected, **SELL TOKEN** tab is active, user has entered a valid amount, then clicks **SELL**.
+
+**Purpose:** Final confirmation screen showing exact amounts before signing a sell order.
+
+### Layout
+- **You pay:** `2 realUSDC`
+- **You receive:** `3.61078 ADA`
+- Directional arrow between fields
+- **SELL** CTA button (full-width, blue/purple)
+- Fee breakdown banner:
+
+> Attention: Fees — A fee of 2.8 ADA for the batcher and 5 ADA to cover transaction costs will be added (the 5 ADA will be refunded if not needed).
+
+### User Actions
+| Action | Result |
+|---|---|
+| Click **SELL** | Submits order, opens execution/signature screen |
+| Edit amounts | Returns to homepage input state |
+
+---
+
+## 4a. Order Execution — Awaiting Signature (Buy)
 
 ![Buy Order Execution](public/images/screenshots/buyorder_execution.png)
 
-**Trigger:** User confirms the order preview and clicks **BUY**.
+**Trigger:** User confirms the buy order preview and clicks **BUY**.
 
 **Purpose:** Prompts the user to sign the transaction inside their wallet extension.
 
@@ -122,7 +147,7 @@ Each row shows the wallet logo, name, install status, and a `>` arrow to proceed
 |---|---|
 | Awaiting Signature | Wallet extension popup should appear for signing |
 | Processing | Transaction has been signed and is being submitted on-chain |
-| Success | Order placed — user is redirected or shown confirmation |
+| Success | Order placed — user is redirected to assets/confirmation screen |
 | Error / Rejected | User rejected signature or tx failed — error message displayed |
 
 ### User Actions
@@ -133,7 +158,72 @@ Each row shows the wallet logo, name, install status, and a `>` arrow to proceed
 
 ---
 
-## 5. Dashboard — Pending Orders Statistics
+## 4b. Order Execution — Awaiting Signature (Sell)
+
+![Sell Order Execution](public/images/screenshots/sell_order_execution.png)
+
+**Trigger:** User confirms the sell order preview and clicks **SELL**.
+
+**Purpose:** Prompts the user to sign the transaction inside their wallet extension. The wallet extension (e.g. Eternl) opens alongside the app to collect the signature.
+
+### Layout
+- App side (left):
+  - Fingerprint / signature icon (animated indicator)
+  - Status label: **AWAITING SIGNATURE**
+  - Message: *Please sign the transaction in your wallet to proceed with the token swap.*
+  - Processing spinner button: **Processing...**
+- Wallet extension side (right — Eternl example):
+  - Header: *Please review the transaction before confirming*
+  - Note: *You have 1 transaction(s) to confirm — Click to expand each transaction to reveal more details*
+  - Tabs: **Sent Funds** | **Contract** | **No Time Limit**
+  - Signing wallets: **Raul Nami (#0)** — Currently signing
+  - Spending password input field
+
+### States
+| State | Description |
+|---|---|
+| Awaiting Signature | Wallet extension is open and waiting for password/approval |
+| Currently signing | User entered password, wallet is processing the signature |
+| Processing | Transaction signed and being submitted on-chain |
+| Success | Order placed — user is redirected to assets/confirmation screen |
+| Error / Rejected | User rejected or wrong password — error message displayed |
+
+### User Actions
+| Action | Result |
+|---|---|
+| Enter spending password & confirm in wallet | Moves to Processing state |
+| Reject / close wallet extension | Shows error / cancels flow |
+
+---
+
+## 5. Assets Purchased — Completed
+
+![Assets Purchased Completed](public/images/screenshots/assets_purchased_compelted.png)
+
+**Trigger:** Transaction is confirmed on-chain after a successful buy order.
+
+**Purpose:** Shows the user their updated token balances, confirming the purchased CIP-113 asset is now in their wallet.
+
+### Layout
+- Section title: **Token Balances**
+- Asset card: **Unknown Asset**
+  - **Quantity:** `2`
+  - **Total Supply:** `2,000,000`
+  - **Fingerprint:** `asset100puvd...` (truncated on-chain asset ID)
+  - **Mint Count:** `1`
+- Footer: Minswap © 2026. All Rights Reserved.
+
+> Note: The asset shows as "Unknown Asset" because CIP-113 tokens may not yet have registered metadata on-chain at the time of purchase.
+
+### User Actions
+| Action | Result |
+|---|---|
+| Navigate to Swap | Return to homepage to place another order |
+| Navigate to Dashboard | View pending orders in the pool |
+
+---
+
+## 6. Dashboard — Pending Orders Statistics
 
 ![Orders History](public/images/screenshots/orders_history.png)
 
@@ -185,19 +275,28 @@ Each row shows the wallet logo, name, install status, and a `>` arrow to proceed
     │
     ├─ Wallet not connected ──► [Connect Wallet Modal]
     │                               │
-    │                               ├─ Wallet selected & connected
-    │                               │       │
-    │                               └───────┘
+    │                               └─ Wallet selected & connected ──► back to Homepage
     │
-    ├─ Wallet connected + amount entered
+    ├─ BUY TOKEN tab + amount entered + click BUY
     │       │
     │       ▼
-    │  [Order Preview]
+    │  [Order Preview — Buy]
     │       │
     │       ▼
-    │  [Execution — Awaiting Signature]
+    │  [Execution — Awaiting Signature (Buy)]
     │       │
-    │       ├─ Signed  ──► Processing ──► Order placed
+    │       ├─ Signed  ──► Processing ──► [Assets Purchased — Completed]
+    │       └─ Rejected ──► Error state ──► Back to Preview
+    │
+    ├─ SELL TOKEN tab + amount entered + click SELL
+    │       │
+    │       ▼
+    │  [Order Preview — Sell]
+    │       │
+    │       ▼
+    │  [Execution — Awaiting Signature (Sell) + Wallet Extension]
+    │       │
+    │       ├─ Signed  ──► Processing ──► Order placed in pool
     │       └─ Rejected ──► Error state ──► Back to Preview
     │
     └─ Navigate to Dashboard
